@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlockLog — Sistem Logbook Kegiatan Digital</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #dce1e8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #fff;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background: #d97706;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+    }
+
+    .alert-info {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-tampered {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .badge-unknown {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .hash-info {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 700px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>BlockLog — Logbook Kegiatan Digital</h1>
+          <p class="subtitle">Pencatatan kegiatan harian mahasiswa/peserta magang terverifikasi Blockchain</p>
+        </div>
+        <button id="btnRefresh" class="btn btn-secondary" type="button">Muat Ulang Data</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Alamat Contract</div>
+          <div id="statContract" class="stat-value mono">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Nomor Blok Terakhir</div>
+          <div id="statBlock" class="stat-value">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Log On-Chain</div>
+          <div id="statTotal" class="stat-value">-</div>
+        </div>
+      </div>
+    </header>
+
+    <div id="globalAlert" class="alert" role="alert"></div>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Tambah Catatan Kegiatan</h2>
+      </div>
+      <form id="logForm" class="form-grid">
+        <div class="form-group">
+          <label for="kegiatan">Nama Kegiatan</label>
+          <input id="kegiatan" type="text" placeholder="Contoh: Rapat Progres Magang" required />
+        </div>
+        <div class="form-group">
+          <label for="tanggal">Tanggal</label>
+          <input id="tanggal" type="date" required />
+        </div>
+        <div class="form-group full">
+          <label for="deskripsi">Deskripsi Kegiatan</label>
+          <textarea id="deskripsi" placeholder="Tuliskan detail kegiatan yang dilakukan..." required></textarea>
+        </div>
+        <div class="form-group full">
+          <button id="btnSubmit" class="btn btn-primary" type="submit">Simpan &amp; Catat ke Blockchain</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Daftar Logbook &amp; Verifikasi Integritas</h2>
+        <button id="btnValidateChain" class="btn btn-primary" type="button">Validasi Seluruh Rantai</button>
+      </div>
+      <div id="chainAlert" class="alert" role="status"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Kegiatan</th>
+              <th>Tanggal</th>
+              <th>Deskripsi (Lokal)</th>
+              <th>Hash On-Chain &amp; Blok</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody">
+            <tr>
+              <td colspan="7" class="empty-state">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script src="./contract.js"></script>
+  <script>
+    const RPC_URL = "http://127.0.0.1:8545";
+
+    let provider;
+    let signer;
+    let contract;
+
+    const elStatContract = document.getElementById("statContract");
+    const elStatBlock = document.getElementById("statBlock");
+    const elStatTotal = document.getElementById("statTotal");
+    const elGlobalAlert = document.getElementById("globalAlert");
+    const elChainAlert = document.getElementById("chainAlert");
+    const elLogForm = document.getElementById("logForm");
+    const elBtnSubmit = document.getElementById("btnSubmit");
+    const elBtnRefresh = document.getElementById("btnRefresh");
+    const elBtnValidateChain = document.getElementById("btnValidateChain");
+    const elTableBody = document.getElementById("logTableBody");
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showAlert(el, type, message) {
+      el.className = `alert alert-${type} show`;
+      el.textContent = message;
+    }
+
+    function hideAlert(el) {
+      el.className = "alert";
+      el.textContent = "";
+    }
+
+    function getStorageKey() {
+      return "blocklog_" + CONTRACT_ADDRESS;
+    }
+
+    function loadLocalLogs() {
+      try {
+        const raw = localStorage.getItem(getStorageKey());
+        return raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveLocalLogs(logs) {
+      localStorage.setItem(getStorageKey(), JSON.stringify(logs));
+    }
+
+    function computeDataHash(kegiatan, tanggal, deskripsi) {
+      return ethers.id(`${kegiatan}|${tanggal}|${deskripsi}`);
+    }
+
+    function shortenHash(hash) {
+      if (!hash || hash.length < 18) return hash || "-";
+      return `${hash.slice(0, 10)}...${hash.slice(-8)}`;
+    }
+
+    async function initBlockchain() {
+      if (typeof CONTRACT_ADDRESS === "undefined" || typeof CONTRACT_ABI === "undefined") {
+        showAlert(
+          elGlobalAlert,
+          "danger",
+          "File contract.js tidak ditemukan atau belum lengkap. Jalankan deploy terlebih dahulu."
+        );
+        return false;
+      }
+
+      try {
+        provider = new ethers.JsonRpcProvider(RPC_URL);
+        await provider.getBlockNumber();
+        signer = await provider.getSigner(0);
+        contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+        elStatContract.textContent = CONTRACT_ADDRESS;
+        hideAlert(elGlobalAlert);
+        return true;
+      } catch (err) {
+        showAlert(
+          elGlobalAlert,
+          "danger",
+          "Gagal terhubung ke node Hardhat di http://127.0.0.1:8545. Pastikan 'npx hardhat node' berjalan."
+        );
+        return false;
+      }
+    }
+
+    async function renderLogs() {
+      if (!contract) return;
+
+      try {
+        const [blockNumber, totalLogsBigInt] = await Promise.all([
+          provider.getBlockNumber(),
+          contract.totalLogs()
+        ]);
+
+        const totalLogs = Number(totalLogsBigInt);
+        elStatBlock.textContent = String(blockNumber);
+        elStatTotal.textContent = String(totalLogs);
+
+        const localLogs = loadLocalLogs();
+
+        if (localLogs.length === 0) {
+          elTableBody.innerHTML =
+            '<tr><td colspan="7" class="empty-state">Belum ada catatan kegiatan di browser ini. Silakan tambahkan catatan baru.</td></tr>';
+          return;
+        }
+
+        const rowsHtml = [];
+
+        for (const item of localLogs) {
+          let onChainHash = "-";
+          let previousHash = "-";
+          let statusBadge = '<span class="badge badge-unknown">TIDAK DITEMUKAN</span>';
+
+          try {
+            const [storedHash] = await contract.getLog(item.id);
+            const prevHash = await contract.getPreviousHash(item.id);
+            onChainHash = storedHash;
+            previousHash = prevHash;
+
+            const localHash = computeDataHash(item.kegiatan, item.tanggal, item.deskripsi);
+            if (localHash === storedHash) {
+              statusBadge = '<span class="badge badge-ok">ASLI (tidak berubah)</span>';
+            } else {
+              statusBadge = '<span class="badge badge-tampered">DIUBAH!</span>';
+            }
+          } catch (err) {
+            statusBadge = '<span class="badge badge-unknown">LOG ON-CHAIN HILANG</span>';
+          }
+
+          rowsHtml.push(`
+            <tr>
+              <td><strong>#${escapeHtml(item.id)}</strong></td>
+              <td>${escapeHtml(item.kegiatan)}</td>
+              <td>${escapeHtml(item.tanggal)}</td>
+              <td>${escapeHtml(item.deskripsi)}</td>
+              <td>
+                <div class="mono" title="${escapeHtml(onChainHash)}">${escapeHtml(shortenHash(onChainHash))}</div>
+                <div class="hash-info">Blok: #${escapeHtml(item.blockNumber ?? "-")}</div>
+                <div class="hash-info mono" title="${escapeHtml(previousHash)}">Prev: ${escapeHtml(shortenHash(previousHash))}</div>
+              </td>
+              <td>${statusBadge}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-warning"
+                  onclick="simulateTamper(${Number(item.id)})"
+                >
+                  Simulasi Ubah Data
+                </button>
+              </td>
+            </tr>
+          `);
+        }
+
+        elTableBody.innerHTML = rowsHtml.join("");
+      } catch (err) {
+        showAlert(elGlobalAlert, "danger", "Gagal memuat data dari blockchain: " + err.message);
+      }
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      if (!contract) {
+        const ok = await initBlockchain();
+        if (!ok) return;
+      }
+
+      const kegiatan = document.getElementById("kegiatan").value.trim();
+      const tanggal = document.getElementById("tanggal").value;
+      const deskripsi = document.getElementById("deskripsi").value.trim();
+
+      if (!kegiatan || !tanggal || !deskripsi) {
+        showAlert(elGlobalAlert, "danger", "Semua kolom wajib diisi.");
+        return;
+      }
+
+      elBtnSubmit.disabled = true;
+      elBtnSubmit.textContent = "Menyimpan ke Blockchain...";
+      hideAlert(elGlobalAlert);
+
+      try {
+        const dataHash = computeDataHash(kegiatan, tanggal, deskripsi);
+        const tx = await contract.addLog(dataHash);
+        const receipt = await tx.wait();
+
+        let logId = null;
+        for (const log of receipt.logs) {
+          try {
+            const parsed = contract.interface.parseLog(log);
+            if (parsed && parsed.name === "LogAdded") {
+              logId = Number(parsed.args.id);
+              break;
+            }
+          } catch (_) {
+            // Abaikan log yang bukan berasal dari contract BlockLog
+          }
+        }
+
+        if (logId === null) {
+          throw new Error("Event LogAdded tidak ditemukan pada receipt transaksi.");
+        }
+
+        const localLogs = loadLocalLogs();
+        localLogs.push({
+          id: logId,
+          kegiatan,
+          tanggal,
+          deskripsi,
+          blockNumber: receipt.blockNumber
+        });
+        saveLocalLogs(localLogs);
+
+        elLogForm.reset();
+        document.getElementById("tanggal").valueAsDate = new Date();
+        showAlert(
+          elGlobalAlert,
+          "success",
+          `Kegiatan berhasil dicatat ke blockchain (ID #${logId}, Blok #${receipt.blockNumber}).`
+        );
+        await renderLogs();
+      } catch (err) {
+        showAlert(elGlobalAlert, "danger", "Gagal menyimpan log ke blockchain: " + err.message);
+      } finally {
+        elBtnSubmit.disabled = false;
+        elBtnSubmit.textContent = "Simpan & Catat ke Blockchain";
+      }
+    }
+
+    window.simulateTamper = async function (id) {
+      const localLogs = loadLocalLogs();
+      const target = localLogs.find((item) => item.id === id);
+      if (!target) return;
+
+      const modified = prompt(
+        `Simulasi manipulasi data lokal untuk Log #${id}.\nUbah deskripsi di localStorage:`,
+        target.deskripsi
+      );
+
+      if (modified === null) return;
+
+      target.deskripsi = modified;
+      saveLocalLogs(localLogs);
+      hideAlert(elChainAlert);
+      await renderLogs();
+    };
+
+    async function validateEntireChain() {
+      if (!contract) return;
+      hideAlert(elChainAlert);
+
+      try {
+        const total = Number(await contract.totalLogs());
+        if (total === 0) {
+          showAlert(elChainAlert, "info", "Belum ada log di blockchain untuk divalidasi.");
+          return;
+        }
+
+        const onChainValid = await contract.verifyChain();
+        if (!onChainValid) {
+          showAlert(elChainAlert, "danger", "VALIDASI GAGAL: Rantai previousHash on-chain tidak konsisten!");
+          return;
+        }
+
+        const localLogs = loadLocalLogs();
+        const localById = new Map(localLogs.map((item) => [item.id, item]));
+        const tamperedIds = [];
+        const missingLocalIds = [];
+
+        let expectedPrevHash = ethers.ZeroHash;
+
+        for (let i = 0; i < total; i++) {
+          const [storedHash] = await contract.getLog(i);
+          const prevHash = await contract.getPreviousHash(i);
+
+          if (prevHash !== expectedPrevHash) {
+            showAlert(
+              elChainAlert,
+              "danger",
+              `VALIDASI GAGAL pada Log #${i}: previousHash tidak cocok dengan hash log sebelumnya.`
+            );
+            return;
+          }
+
+          const localItem = localById.get(i);
+          if (!localItem) {
+            missingLocalIds.push(i);
+          } else {
+            const localHash = computeDataHash(
+              localItem.kegiatan,
+              localItem.tanggal,
+              localItem.deskripsi
+            );
+            const isMatch = await contract.verifyLog(i, localHash);
+            if (!isMatch) {
+              tamperedIds.push(i);
+            }
+          }
+
+          expectedPrevHash = storedHash;
+        }
+
+        if (tamperedIds.length > 0) {
+          showAlert(
+            elChainAlert,
+            "danger",
+            `VALIDASI RANTAI MENDETEKSI PERUBAHAN DATA! Log lokal yang diubah: #${tamperedIds.join(", #")}.`
+          );
+          return;
+        }
+
+        if (missingLocalIds.length > 0) {
+          showAlert(
+            elChainAlert,
+            "info",
+            `Rantai hash on-chain (${total} log) VALID, tetapi data lokal untuk ID #${missingLocalIds.join(", #")} tidak ada di localStorage browser ini.`
+          );
+          return;
+        }
+
+        showAlert(
+          elChainAlert,
+          "success",
+          `SELURUH RANTAI VALID: ${total} log terverifikasi berurutan (previousHash & hash data lokal cocok 100%).`
+        );
+      } catch (err) {
+        showAlert(elChainAlert, "danger", "Gagal memvalidasi rantai: " + err.message);
+      }
+    }
+
+    document.getElementById("tanggal").valueAsDate = new Date();
+    elLogForm.addEventListener("submit", handleFormSubmit);
+    elBtnRefresh.addEventListener("click", async () => {
+      const ok = await initBlockchain();
+      if (ok) await renderLogs();
+    });
+    elBtnValidateChain.addEventListener("click", validateEntireChain);
+
+    (async () => {
+      const ok = await initBlockchain();
+      if (ok) await renderLogs();
+    })();
+  </script>
+</body>
+</html>
