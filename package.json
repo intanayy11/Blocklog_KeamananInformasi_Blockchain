@@ -1,0 +1,17 @@
+{
+  "name": "blocklog",
+  "version": "1.0.0",
+  "description": "BlockLog - Sistem Logbook Kegiatan Digital berbasis Blockchain",
+  "scripts": {
+    "node": "hardhat node",
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.js --network localhost",
+    "test": "hardhat test",
+    "web": "http-server web -p 3000"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.17",
+    "http-server": "^14.1.1"
+  }
+}
